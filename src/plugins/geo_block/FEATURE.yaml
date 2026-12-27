@@ -1,0 +1,24 @@
+---
+name: Geo Block
+maintainer: VPP community
+features:
+  - Source address geo lookup:
+      - longest-prefix match from source IPv4 and IPv6 address to ISO country code
+      - prefixes are loaded through CLI, or from a file with the exec command
+  - Region deny list:
+      - mark any set of countries as denied
+      - denied source traffic is dropped on the ip4-unicast and ip6-unicast arcs
+  - Per-interface enable:
+      - feature is attached per interface, so only the selected inputs are checked
+  - Counters:
+      - packets per country, and matched / unmatched totals as node errors
+
+description: |-
+        The geo block plugin looks up the source address of every packet that
+        arrives on an enabled interface and maps it to a country code. Packets
+        from countries on the deny list are dropped before the IP lookup. The
+        plugin does not ship a geo database; prefixes are supplied by the
+        operator and can be generated from any GeoIP source.
+
+state: experimental
+properties: [CLI, MULTITHREAD]

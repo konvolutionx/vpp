@@ -441,6 +441,8 @@ gcov
 gcovr
 gdb
 ge
+geo
+GeoIP
 geneve
 Geneve
 gerrit
