@@ -75,7 +75,42 @@ or state. Allowed traffic continues to the IP lookup unchanged.
 Configuration
 _____________
 
-Add a prefix, deny a region, and enable the feature on an interface:
+The plugin is named ``geo_block_plugin.so``; its CLI commands use the
+``geo-block`` prefix. If your ``startup.conf`` disables plugins by default,
+enable it in the ``plugins`` section:
+
+.. code-block:: console
+
+   plugins {
+     plugin geo_block_plugin.so enable
+   }
+
+Connect to the running VPP CLI with ``vppctl`` (or enter the commands at the
+interactive ``vpp#`` prompt). Use ``show interface`` to find the interface
+where source traffic enters VPP. The plugin does not include a GeoIP database:
+first obtain or generate the IPv4 and/or IPv6 network prefixes and their
+two-letter country codes from a GeoIP source.
+
+For example, add prefixes, deny a country, and enable inspection on the
+ingress interface:
+
+.. code-block:: console
+
+   $ sudo vppctl show interface
+   $ sudo vppctl geo-block add prefix 1.0.4.0/22 country CN
+   $ sudo vppctl geo-block add prefix6 2001:db8::/32 country NL
+   $ sudo vppctl geo-block deny CN
+   $ sudo vppctl geo-block enable interface GigabitEthernet0/8/0
+   $ sudo vppctl show geo-block
+   $ sudo vppctl show geo-block lookup 1.0.4.10
+
+The prefixes above are examples only; replace them with the prefixes from
+your GeoIP source and replace the interface with the actual ingress interface.
+Enabling the feature checks both IPv4 and IPv6 traffic on that interface.
+Traffic without a matching prefix is passed through. A matching prefix is
+dropped only when its country is denied.
+
+At the ``vpp#`` prompt, the same configuration is:
 
 .. code-block:: console
 
@@ -102,6 +137,26 @@ Load a prefix file with the ``exec`` command. Each line is one CLI command:
 .. code-block:: console
 
    vpp# exec /etc/vpp/geo-prefixes.txt
+
+To apply the commands automatically at startup, put them in a CLI command
+file and set ``startup-config`` in ``startup.conf``. Include the interface
+enable command in the file if the feature should be enabled after each restart:
+
+.. code-block:: console
+
+   # /etc/vpp/geo-block.conf
+   geo-block add prefix 1.0.4.0/22 country CN
+   geo-block add prefix6 2001:db8::/32 country NL
+   geo-block deny CN
+   geo-block enable interface GigabitEthernet0/8/0
+
+.. code-block:: console
+
+   # /etc/vpp/startup.conf
+   startup-config /etc/vpp/geo-block.conf
+
+The startup command file is run as VPP CLI input. Ensure the interface name
+exists when VPP executes that file.
 
 Lookup and status
 _________________
